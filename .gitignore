@@ -1,0 +1,49 @@
+# Rust & Tauri
+/target/
+/gen/
+*.rs.bk
+
+# Build artifacts
+/dist/
+*.exe
+*.dll
+*.pdb
+
+# OS
+Thumbs.db
+Thumbs.db:encryptable
+ehthumbs.db
+ehthumbs_vista.db
+desktop.ini
+*.lnk
+.DS_Store
+.AppleDouble
+.LSOverride
+*~
+.fuse_hidden*
+.directory
+
+# Editors & IDE
+.vscode/*
+!.vscode/settings.json
+!.vscode/tasks.json
+!.vscode/launch.json
+!.vscode/extensions.json
+*.code-workspace
+.idea/
+*.iml
+.vs/
+*.suo
+*.user
+*.userosscache
+*.sln.docstates
+*.swp
+*.swo
+
+# Logs & temp
+*.log
+.env
+.env.local
+.env.*.local
+tmp/
+temp/

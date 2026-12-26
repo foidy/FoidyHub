@@ -1,0 +1,963 @@
+<!DOCTYPE html>
+<html lang="ru" class="dark" data-theme="monochrome" data-mode="dark" data-resolved-mode="dark" data-contrast="normal">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="dark">
+  <title>FoidyHub</title>
+  <style>
+    :root.dark, html.dark, body.dark {
+      background-color: #191919;
+      color: #ededed;
+      color-scheme: dark;
+    }
+    :root:not(.dark), html:not(.dark), body:not(.dark) {
+      background-color: #ffffff;
+      color: #333333;
+      color-scheme: light;
+    }
+  </style>
+  <script src="theme-boot.js"></script>
+  <link rel="icon" type="image/x-icon" href="assets/foidyhub.ico">
+  <link rel="stylesheet" href="themes.css">
+  <link rel="stylesheet" href="style.css">
+  <script src="theme-manager.js"></script>
+  <script src="locales.js"></script>
+  <script src="i18n-manager.js"></script>
+</head>
+
+<body>
+  <div class="app-window-frame">
+    <header id="app-titlebar" class="app-titlebar" data-tauri-drag-region>
+      <div class="titlebar-brand" data-tauri-drag-region>
+        <img src="assets/foidyhub.ico" class="titlebar-icon" alt="" data-tauri-drag-region />
+        <span class="titlebar-title" data-tauri-drag-region>FoidyHub</span>
+        <span id="titlebar-version" class="titlebar-version-tag" data-tauri-drag-region></span>
+      </div>
+
+      <div class="titlebar-drag-spacer" data-tauri-drag-region></div>
+
+      <button id="btn-command-palette" class="titlebar-command-bar no-drag" type="button"
+        aria-label="Палитра команд" data-i18n-aria="palette.trigger_tooltip">
+        <span class="titlebar-command-bar-left">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+            stroke-linecap="round" stroke-linejoin="round" class="svg-icon">
+            <circle cx="11" cy="11" r="8" />
+            <path d="m21 21-4.3-4.3" />
+          </svg>
+          <span class="titlebar-command-bar-text" data-i18n="palette.bar_placeholder">Поиск и команды...</span>
+        </span>
+        <span class="titlebar-command-bar-keys" aria-hidden="true">
+          <kbd class="titlebar-kbd-pill">Ctrl + K</kbd>
+        </span>
+      </button>
+
+      <div class="titlebar-actions no-drag">
+        <button id="btn-settings" class="titlebar-icon-btn" data-tooltip="Настройки Hub" data-i18n-tooltip="titlebar.settings">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+            stroke-linecap="round" stroke-linejoin="round" class="svg-icon">
+            <path
+              d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z" />
+            <circle cx="12" cy="12" r="3" />
+          </svg>
+        </button>
+      </div>
+
+      <div class="titlebar-separator"></div>
+
+      <div class="window-controls no-drag">
+        <button id="btn-win-minimize" class="win-btn win-btn-minimize" data-tooltip="Свернуть" data-i18n-tooltip="titlebar.minimize" aria-label="Свернуть" data-i18n-aria="titlebar.minimize">
+          <svg width="10" height="10" viewBox="0 0 10 10">
+            <path d="M0.5,5.5 L9.5,5.5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" />
+          </svg>
+        </button>
+        <button id="btn-win-maximize" class="win-btn win-btn-maximize" data-tooltip="Развернуть" data-i18n-tooltip="titlebar.maximize" aria-label="Развернуть" data-i18n-aria="titlebar.maximize">
+          <svg class="icon-maximize" width="10" height="10" viewBox="0 0 10 10">
+            <rect x="1" y="1" width="8" height="8" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.2" />
+          </svg>
+          <svg class="icon-restore hidden" width="10" height="10" viewBox="0 0 10 10">
+            <path d="M3,2 L3,1 C3,0.5 3.5,0.5 4,0.5 L9,0.5 C9.5,0.5 9.5,0.5 9.5,1 L9.5,6 C9.5,6.5 9.5,6.5 9,6.5 L8,6.5" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" />
+            <rect x="0.5" y="3" width="6.5" height="6.5" rx="1" fill="none" stroke="currentColor" stroke-width="1.1" />
+          </svg>
+        </button>
+        <button id="btn-win-close" class="win-btn win-btn-close" data-tooltip="Закрыть" data-i18n-tooltip="titlebar.close" aria-label="Закрыть" data-i18n-aria="titlebar.close">
+          <svg width="10" height="10" viewBox="0 0 10 10">
+            <path d="M1.2,1.2 L8.8,8.8 M8.8,1.2 L1.2,8.8" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" />
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <div class="app-root">
+
+    <section class="toolbar">
+      <div class="search-container" data-tooltip="Быстрый поиск" data-i18n-tooltip="toolbar.quick_search" data-tooltip-hotkey="Ctrl + F">
+        <input type="text" id="search-input" placeholder="Поиск приложений..." data-i18n-placeholder="toolbar.search_placeholder" autocomplete="off">
+        <button id="btn-search-clear" class="btn-clear hidden" data-tooltip="Очистить поиск" data-i18n-tooltip="toolbar.clear_search" data-tooltip-hotkey="Esc">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"
+            stroke-linecap="round" stroke-linejoin="round" class="svg-icon">
+            <path d="M18 6 6 18M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <div class="custom-dropdown filters-dropdown-wrap" id="dropdown-filters">
+        <button class="dropdown-trigger btn-filters-trigger" id="btn-filters-trigger" type="button" data-tooltip="Фильтры и сортировка" data-i18n-tooltip="filters.title">
+          <svg class="filters-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3" />
+          </svg>
+          <span class="filters-btn-text" data-i18n="toolbar.filters_btn">Фильтры</span>
+          <span id="filters-badge" class="filters-badge hidden"></span>
+          <svg class="dropdown-chevron" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="m6 9 6 6 6-6" />
+          </svg>
+        </button>
+
+        <div class="dropdown-menu filters-popover-menu hidden" id="dropdown-filters-menu">
+          <div class="filters-popover-header">
+            <span class="filters-popover-title" data-i18n="filters.title">Параметры каталога</span>
+            <button id="btn-filters-reset" class="btn-filters-reset hidden" type="button" data-tooltip="Сбросить все параметры" data-i18n="filters.reset" data-i18n-tooltip="filters.reset_tooltip">
+              Сбросить
+            </button>
+          </div>
+
+          <div class="filter-group">
+            <span class="filter-group-label" data-i18n="filters.category">Категория</span>
+            <div class="custom-dropdown nested-dropdown" id="dropdown-category">
+              <button class="dropdown-trigger nested-trigger" id="dropdown-cat-btn" type="button" data-tooltip="Выбор категории" data-i18n-tooltip="filters.category_tooltip">
+                <span class="dropdown-label" id="dropdown-cat-label" data-i18n="filters.all_categories">Все категории</span>
+                <svg class="dropdown-chevron" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="m6 9 6 6 6-6" />
+                </svg>
+              </button>
+              <div class="dropdown-menu nested-menu hidden" id="dropdown-cat-menu">
+                <div class="dropdown-item selected" data-value="all">
+                  <span data-i18n="filters.all_categories">Все категории</span>
+                  <svg class="check-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                    <polyline points="20 6 9 17 4 12" />
+                  </svg>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="filter-group">
+            <span class="filter-group-label" data-i18n="filters.sort">Сортировка</span>
+            <div class="custom-dropdown nested-dropdown" id="dropdown-sort">
+              <button class="dropdown-trigger nested-trigger" id="dropdown-sort-btn" type="button" data-tooltip="Порядок отображения" data-i18n-tooltip="filters.sort_tooltip">
+                <span class="dropdown-label" id="dropdown-sort-label" data-i18n="filters.sort_default">По умолчанию</span>
+                <svg class="dropdown-chevron" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="m6 9 6 6 6-6" />
+                </svg>
+              </button>
+              <div class="dropdown-menu nested-menu hidden" id="dropdown-sort-menu">
+                <div class="dropdown-item selected" data-value="default">
+                  <span data-i18n="filters.sort_default">По умолчанию</span>
+                  <svg class="check-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                    <polyline points="20 6 9 17 4 12" />
+                  </svg>
+                </div>
+                <div class="dropdown-item" data-value="name">
+                  <span data-i18n="filters.sort_name">По имени</span>
+                  <svg class="check-icon hidden" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                    <polyline points="20 6 9 17 4 12" />
+                  </svg>
+                </div>
+                <div class="dropdown-item" data-value="category">
+                  <span data-i18n="filters.sort_category">По категории</span>
+                  <svg class="check-icon hidden" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                    <polyline points="20 6 9 17 4 12" />
+                  </svg>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="filter-divider"></div>
+
+          <div class="filter-options-group">
+            <div class="filter-switch-row">
+              <label class="filter-switch-label" for="filter-favorites" data-i18n="filters.only_favorites">Только избранные</label>
+              <label class="toggle-switch" for="filter-favorites">
+                <input type="checkbox" id="filter-favorites">
+                <span class="toggle-slider"></span>
+              </label>
+            </div>
+
+            <div class="filter-switch-row">
+              <label class="filter-switch-label" for="filter-hide-incompatible" data-i18n="filters.hide_incompatible">Скрыть несовместимые</label>
+              <label class="toggle-switch" for="filter-hide-incompatible">
+                <input type="checkbox" id="filter-hide-incompatible">
+                <span class="toggle-slider"></span>
+              </label>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="view-switcher" id="view-switcher" role="group" aria-label="Переключение вида" data-i18n-aria="toolbar.view_switcher">
+        <button id="btn-view-grid" class="view-switcher-btn active" data-view="grid" data-tooltip="Вид: Плитка" data-i18n-tooltip="toolbar.view_grid"
+          data-tooltip-hotkey="Alt + 1" aria-label="Вид: Плитка" data-i18n-aria="toolbar.view_grid">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+            stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="3" width="7" height="7" rx="1.5" />
+            <rect x="14" y="3" width="7" height="7" rx="1.5" />
+            <rect x="3" y="14" width="7" height="7" rx="1.5" />
+            <rect x="14" y="14" width="7" height="7" rx="1.5" />
+          </svg>
+        </button>
+        <button id="btn-view-list" class="view-switcher-btn" data-view="list" data-tooltip="Вид: Компактный список" data-i18n-tooltip="toolbar.view_list"
+          data-tooltip-hotkey="Alt + 2" aria-label="Вид: Список" data-i18n-aria="toolbar.view_list">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+            stroke-linecap="round" stroke-linejoin="round">
+            <line x1="8" y1="6" x2="21" y2="6" />
+            <line x1="8" y1="12" x2="21" y2="12" />
+            <line x1="8" y1="18" x2="21" y2="18" />
+            <circle cx="4" cy="6" r="1.5" fill="currentColor" />
+            <circle cx="4" cy="12" r="1.5" fill="currentColor" />
+            <circle cx="4" cy="18" r="1.5" fill="currentColor" />
+          </svg>
+        </button>
+      </div>
+
+      <button id="btn-refresh" class="btn-refresh-icon" data-tooltip="Обновить каталог" data-i18n-tooltip="toolbar.refresh_catalog" data-tooltip-hotkey="F5">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+          stroke-linecap="round" stroke-linejoin="round" class="svg-icon">
+          <path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8" />
+          <path d="M21 3v5h-5" />
+          <path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16" />
+          <path d="M8 16H3v5" />
+        </svg>
+      </button>
+    </section>
+
+    <div id="hub-update-banner" class="hub-update-banner hidden">
+      <div class="banner-text">
+        <span id="hub-banner-title"><span data-i18n="banner.hub_update_title">Доступна новая версия:</span> <strong id="hub-banner-version"></strong></span>
+        <span class="banner-subtitle" data-i18n="banner.hub_update_subtext">Обновите FoidyHub для стабильной работы</span>
+      </div>
+      <button id="btn-banner-update" class="btn-banner-action" data-i18n="banner.hub_update_btn">Обновить сейчас</button>
+    </div>
+
+    <div id="apps-update-all-banner" class="apps-update-all-banner hidden">
+      <div class="apps-update-all-left">
+        <div class="apps-update-all-icon">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+            stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8" />
+            <path d="M21 3v5h-5" />
+            <path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16" />
+            <path d="M8 16H3v5" />
+          </svg>
+        </div>
+        <div class="banner-text">
+          <span id="apps-update-all-title">Доступны обновления приложений</span>
+          <span id="apps-update-all-subtitle" class="banner-subtitle"></span>
+        </div>
+      </div>
+      <div class="apps-update-all-actions">
+        <button id="btn-apps-update-all-cancel" class="btn-secondary-purple btn-banner-sm hidden" type="button" data-i18n="banner.update_all_cancel">Отмена</button>
+        <button id="btn-apps-update-all" class="btn-banner-action" type="button" data-i18n="banner.update_all_btn">Обновить всё</button>
+      </div>
+    </div>
+
+    <main class="cards-scroll-container">
+      <div id="apps-grid" class="apps-grid">
+        <div class="empty-loading">
+          <div class="spinner"></div>
+          <span data-i18n="catalog.loading">Загрузка каталога приложений...</span>
+        </div>
+      </div>
+    </main>
+
+    <div id="modal-settings" class="overlay-backdrop hidden" aria-hidden="true">
+      <div class="overlay-container modal-settings-container" role="dialog" aria-modal="true" aria-labelledby="settings-modal-title">
+        <div class="settings-layout">
+          <aside class="settings-sidebar" role="tablist" aria-orientation="vertical" aria-label="Разделы настроек" data-i18n-aria="settings.title">
+            <div class="settings-sidebar-head">
+              <h2 id="settings-modal-title" class="settings-sidebar-title" data-i18n="settings.title">Настройки</h2>
+            </div>
+
+            <div class="settings-nav-list">
+              <button
+                class="settings-nav-btn active"
+                data-settings-tab="appearance"
+                type="button"
+                role="tab"
+                aria-selected="true"
+                aria-controls="settings-pane-appearance"
+              >
+                <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <circle cx="13.5" cy="6.5" r="0.5" fill="currentColor"></circle>
+                  <circle cx="17.5" cy="10.5" r="0.5" fill="currentColor"></circle>
+                  <circle cx="8.5" cy="7.5" r="0.5" fill="currentColor"></circle>
+                  <circle cx="6.5" cy="12.5" r="0.5" fill="currentColor"></circle>
+                  <path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2z"></path>
+                </svg>
+                <span data-i18n="settings.nav_appearance">Внешний вид</span>
+              </button>
+
+              <button
+                class="settings-nav-btn"
+                data-settings-tab="startup"
+                type="button"
+                role="tab"
+                aria-selected="false"
+                aria-controls="settings-pane-startup"
+              >
+                <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M18.36 6.64a9 9 0 1 1-12.73 0"></path>
+                  <line x1="12" y1="2" x2="12" y2="12"></line>
+                </svg>
+                <span data-i18n="settings.nav_startup">Запуск и трей</span>
+              </button>
+
+              <button
+                class="settings-nav-btn"
+                data-settings-tab="system"
+                type="button"
+                role="tab"
+                aria-selected="false"
+                aria-controls="settings-pane-system"
+              >
+                <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <line x1="4" y1="21" x2="4" y2="14"></line>
+                  <line x1="4" y1="10" x2="4" y2="3"></line>
+                  <line x1="12" y1="21" x2="12" y2="12"></line>
+                  <line x1="12" y1="8" x2="12" y2="3"></line>
+                  <line x1="20" y1="21" x2="20" y2="16"></line>
+                  <line x1="20" y1="12" x2="20" y2="3"></line>
+                  <line x1="1" y1="14" x2="7" y2="14"></line>
+                  <line x1="9" y1="8" x2="15" y2="8"></line>
+                  <line x1="17" y1="16" x2="23" y2="16"></line>
+                </svg>
+                <span data-i18n="settings.nav_system">Система</span>
+              </button>
+            </div>
+
+            <div class="settings-sidebar-footer">
+              <div class="settings-sidebar-divider" aria-hidden="true"></div>
+              <button
+                class="settings-nav-btn"
+                data-settings-tab="about"
+                type="button"
+                role="tab"
+                aria-selected="false"
+                aria-controls="settings-pane-about"
+              >
+                <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <circle cx="12" cy="12" r="10"></circle>
+                  <line x1="12" y1="16" x2="12" y2="12"></line>
+                  <line x1="12" y1="8" x2="12.01" y2="8"></line>
+                </svg>
+                <span data-i18n="settings.tab_about">О программе</span>
+              </button>
+            </div>
+          </aside>
+
+          <div class="settings-main">
+            <div class="settings-main-header" id="settings-main-header">
+              <h3 id="settings-pane-heading" class="settings-main-title" data-i18n="settings.nav_appearance">Внешний вид</h3>
+              <button id="btn-close-settings" class="btn-close-overlay" type="button" data-tooltip="Закрыть" data-i18n-tooltip="settings.close_tooltip" data-tooltip-hotkey="Esc">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"
+                  stroke-linecap="round" stroke-linejoin="round" class="svg-icon">
+                  <path d="M18 6 6 18M6 6l12 12" />
+                </svg>
+              </button>
+            </div>
+
+            <div id="settings-content" class="overlay-body settings-content">
+              <div id="settings-pane-appearance" class="settings-pane active" role="tabpanel">
+                <div class="settings-group">
+                  <div class="setting-row setting-row-mode">
+                    <div class="setting-info">
+                      <span class="setting-label" data-i18n="settings.language_label">Язык интерфейса</span>
+                      <span class="setting-subtext" data-i18n="settings.language_subtext">Для хаба и дочерних приложений</span>
+                    </div>
+                    <div class="theme-mode-segmented" id="lang-switcher">
+                      <button type="button" class="mode-seg-btn active" data-lang-val="ru" data-tooltip="Русский язык" data-i18n-tooltip="settings.lang_ru_tooltip">
+                        <span data-i18n="settings.lang_ru">Русский</span>
+                      </button>
+                      <button type="button" class="mode-seg-btn" data-lang-val="en" data-tooltip="English language" data-i18n-tooltip="settings.lang_en_tooltip">
+                        <span data-i18n="settings.lang_en">English</span>
+                      </button>
+                    </div>
+                  </div>
+
+                  <div class="setting-row setting-row-dropdown">
+                    <div class="setting-info">
+                      <span class="setting-label" data-i18n="settings.theme_label">Цветовая тема</span>
+                    </div>
+                    <div class="custom-dropdown" id="dropdown-theme">
+                      <button class="dropdown-trigger" id="dropdown-theme-btn" type="button"
+                        data-tooltip="Выбор цветовой палитры" data-i18n-tooltip="settings.theme_tooltip">
+                        <span class="dropdown-label" id="dropdown-theme-label" data-i18n="settings.theme_monochrome">Монохром</span>
+                        <svg class="dropdown-chevron" width="12" height="12" viewBox="0 0 24 24" fill="none"
+                          stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                          <path d="m6 9 6 6 6-6" />
+                        </svg>
+                      </button>
+                      <div class="dropdown-menu hidden" id="dropdown-theme-menu">
+                        <div class="dropdown-item selected" data-value="monochrome">
+                          <span data-i18n="settings.theme_monochrome">Монохром</span>
+                          <svg class="check-icon" width="14" height="14" viewBox="0 0 24 24" fill="none"
+                            stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                            <polyline points="20 6 9 17 4 12" />
+                          </svg>
+                        </div>
+                        <div class="dropdown-item" data-value="purple">
+                          <span data-i18n="settings.theme_purple">Фиолетовая</span>
+                          <svg class="check-icon hidden" width="14" height="14" viewBox="0 0 24 24" fill="none"
+                            stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                            <polyline points="20 6 9 17 4 12" />
+                          </svg>
+                        </div>
+                        <div class="dropdown-item" data-value="oled">
+                          <span data-i18n="settings.theme_oled">Контрастная (OLED)</span>
+                          <svg class="check-icon hidden" width="14" height="14" viewBox="0 0 24 24" fill="none"
+                            stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                            <polyline points="20 6 9 17 4 12" />
+                          </svg>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="setting-row setting-row-mode">
+                    <div class="setting-info">
+                      <span class="setting-label" data-i18n="settings.mode_label">Режим оформления</span>
+                    </div>
+                    <div class="theme-mode-segmented" id="theme-mode-switcher">
+                      <button type="button" class="mode-seg-btn active" data-mode-val="dark" data-tooltip="Тёмная тема" data-i18n-tooltip="settings.mode_dark_tooltip">
+                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                          stroke-linecap="round" stroke-linejoin="round">
+                          <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+                        </svg>
+                        <span data-i18n="settings.mode_dark">Тёмная</span>
+                      </button>
+                      <button type="button" class="mode-seg-btn" data-mode-val="light" data-tooltip="Светлая тема" data-i18n-tooltip="settings.mode_light_tooltip">
+                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                          stroke-linecap="round" stroke-linejoin="round">
+                          <circle cx="12" cy="12" r="4" />
+                          <path d="M12 2v2" />
+                          <path d="M12 20v2" />
+                          <path d="m4.93 4.93 1.41 1.41" />
+                          <path d="m17.66 17.66 1.41 1.41" />
+                          <path d="M2 12h2" />
+                          <path d="M20 12h2" />
+                          <path d="m6.34 17.66-1.41 1.41" />
+                          <path d="m19.07 4.93-1.41 1.41" />
+                        </svg>
+                        <span data-i18n="settings.mode_light">Светлая</span>
+                      </button>
+                      <button type="button" class="mode-seg-btn" data-mode-val="system"
+                        data-tooltip="Следовать настройкам Windows" data-i18n-tooltip="settings.mode_system_tooltip">
+                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                          stroke-linecap="round" stroke-linejoin="round">
+                          <rect width="20" height="14" x="2" y="3" rx="2" />
+                          <line x1="8" x2="16" y1="21" y2="21" />
+                          <line x1="12" x2="12" y1="17" y2="21" />
+                        </svg>
+                        <span data-i18n="settings.mode_system">Авто</span>
+                      </button>
+                    </div>
+                  </div>
+
+                  <div class="setting-row">
+                    <div class="setting-info">
+                      <span class="setting-label" data-i18n="settings.high_contrast_label">Высокий контраст</span>
+                      <span class="setting-subtext" data-i18n="settings.high_contrast_subtext">Усиленная контрастность текста и границ</span>
+                    </div>
+                    <label class="toggle-switch">
+                      <input type="checkbox" id="set-high-contrast">
+                      <span class="toggle-slider"></span>
+                    </label>
+                  </div>
+
+                  <div class="setting-row">
+                    <div class="setting-info">
+                      <span class="setting-label" data-i18n="settings.reduce_motion_label">Уменьшить анимации</span>
+                      <span class="setting-subtext" data-i18n="settings.reduce_motion_subtext">Отключить плавные переходы и снизить нагрузку на ЦП</span>
+                    </div>
+                    <label class="toggle-switch">
+                      <input type="checkbox" id="set-reduce-motion">
+                      <span class="toggle-slider"></span>
+                    </label>
+                  </div>
+                </div>
+              </div>
+
+              <div id="settings-pane-startup" class="settings-pane" role="tabpanel">
+                <div class="settings-group">
+                  <div class="setting-row">
+                    <div class="setting-info">
+                      <span class="setting-label" data-i18n="settings.autostart_label">Автозагрузка с Windows</span>
+                      <span class="setting-subtext" data-i18n="settings.autostart_subtext">Запускать FoidyHub свёрнутым в трей</span>
+                    </div>
+                    <label class="toggle-switch">
+                      <input type="checkbox" id="set-autostart">
+                      <span class="toggle-slider"></span>
+                    </label>
+                  </div>
+
+                  <div class="setting-row">
+                    <div class="setting-info">
+                      <span class="setting-label" data-i18n="settings.tray_label">Сворачивать в трей</span>
+                    </div>
+                    <label class="toggle-switch">
+                      <input type="checkbox" id="set-tray">
+                      <span class="toggle-slider"></span>
+                    </label>
+                  </div>
+
+                  <div class="setting-row">
+                    <div class="setting-info">
+                      <span class="setting-label" data-i18n="settings.autostart_apps_label">Автозапуск приложений вместе с Hub</span>
+                      <span class="setting-subtext" data-i18n="settings.autostart_apps_subtext">Запускаются на старте хаба. Настраивается в меню карточки</span>
+                    </div>
+                    <span class="setting-counter-badge" id="set-autostart-apps-badge">0</span>
+                  </div>
+                </div>
+
+                <div class="settings-group">
+                  <div class="setting-row">
+                    <div class="setting-info">
+                      <span class="setting-label" data-i18n="settings.min_launch_label">Сворачивать Hub при запуске приложения</span>
+                    </div>
+                    <label class="toggle-switch">
+                      <input type="checkbox" id="set-min-launch">
+                      <span class="toggle-slider"></span>
+                    </label>
+                  </div>
+
+                  <div class="setting-row">
+                    <div class="setting-info">
+                      <span class="setting-label" data-i18n="settings.restore_close_label">Открывать Hub при закрытии приложений</span>
+                    </div>
+                    <label class="toggle-switch">
+                      <input type="checkbox" id="set-restore-close">
+                      <span class="toggle-slider"></span>
+                    </label>
+                  </div>
+                </div>
+              </div>
+
+              <div id="settings-pane-system" class="settings-pane" role="tabpanel">
+                <div class="settings-group">
+                  <div class="setting-row">
+                    <div class="setting-info">
+                      <span class="setting-label" data-i18n="settings.hotkey_label">Глобальный вызов Hub</span>
+                      <span class="setting-subtext" data-i18n="settings.hotkey_subtext">Показать или скрыть окно из любого приложения</span>
+                    </div>
+                    <div class="hotkey-recorder-wrap">
+                      <button id="btn-global-hotkey-record" class="hotkey-recorder-btn" type="button" data-tooltip="Нажмите, чтобы задать комбинацию клавиш" data-i18n-tooltip="settings.hotkey_record_tooltip">Ctrl + Alt + H</button>
+                      <button id="btn-global-hotkey-clear" class="hotkey-clear-btn" type="button" data-tooltip="Отключить глобальный хоткей" data-i18n-tooltip="settings.hotkey_clear_tooltip" aria-label="Отключить глобальный хоткей" data-i18n-aria="settings.hotkey_clear_tooltip">
+                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                          <path d="M18 6 6 18M6 6l12 12" />
+                        </svg>
+                      </button>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="settings-group">
+                  <div class="setting-row">
+                    <div class="setting-info">
+                      <span class="setting-label" data-i18n="settings.reset_label">Сбросить настройки</span>
+                    </div>
+                    <button id="btn-reset-settings" class="btn-reset-action" type="button" data-tooltip="Сбросить все настройки" data-i18n-tooltip="settings.reset_tooltip">
+                      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
+                        <path d="M3 3v5h5" />
+                      </svg>
+                      <span data-i18n="settings.reset_btn">Сбросить</span>
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              <div id="settings-pane-about" class="settings-pane" role="tabpanel">
+                <div class="about-container">
+                  <img src="assets/foidyhub.ico" class="about-logo" alt="FoidyHub" draggable="false">
+                  <h3 class="about-title">FoidyHub</h3>
+                  <span id="about-version" class="about-ver"></span>
+                  <p class="about-desc" data-i18n="about.desc">Хаб для управления, запуска и обновления приложений Foidy.</p>
+
+                  <div class="about-actions">
+                    <button id="btn-open-apps-folder" class="btn-secondary-purple" type="button" data-i18n="about.open_folder">Открыть папку с приложениями</button>
+                    <button id="btn-check-hub-update-manual" class="btn-primary-purple" type="button" data-i18n="about.check_updates">Проверить обновления</button>
+                    <button id="btn-about-welcome" class="btn-secondary-purple" type="button" data-tooltip="Пройти начальную настройку заново" data-i18n-tooltip="about.welcome_tour_tooltip" data-i18n="about.welcome_tour">Экран знакомства</button>
+                  </div>
+
+                  <div class="about-links">
+                    <a href="#" id="link-github" class="foidy-link" data-i18n="about.github">GitHub репозиторий</a>
+                    <span>•</span>
+                    <a href="#" id="link-website" class="foidy-link" data-i18n="about.website">Официальный сайт</a>
+                    <span>•</span>
+                    <a href="#" id="link-telegram" class="foidy-link" data-i18n="about.telegram">Telegram</a>
+                    <span>•</span>
+                    <a href="#" id="link-changelog" class="foidy-link" data-i18n="about.changelog">История изменений</a>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div id="modal-hub-update" class="overlay-backdrop hidden" aria-hidden="true">
+      <div class="overlay-container modal-update-container" role="dialog" aria-modal="true" aria-labelledby="hub-update-modal-title">
+        <div class="overlay-header">
+          <h2 id="hub-update-modal-title" class="overlay-title" data-i18n="download.title">Обновление FoidyHub</h2>
+          <div class="update-modal-header-right">
+            <div class="update-version-row">
+              <span id="hub-update-cur-ver" class="update-ver-pill current">v1.0.0</span>
+              <svg class="update-ver-arrow" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <line x1="5" y1="12" x2="19" y2="12"></line>
+                <polyline points="12 5 19 12 12 19"></polyline>
+              </svg>
+              <span id="hub-update-new-ver" class="update-ver-pill latest">v1.0.1</span>
+            </div>
+            <button
+              id="btn-close-hub-update"
+              class="btn-close-overlay"
+              type="button"
+              data-tooltip="Закрыть"
+              data-i18n-tooltip="settings.close_tooltip"
+              data-tooltip-hotkey="Esc"
+            >
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="svg-icon">
+                <path d="M18 6 6 18M6 6l12 12" />
+              </svg>
+            </button>
+          </div>
+        </div>
+        <div class="overlay-divider"></div>
+        <div class="overlay-body update-modal-body">
+          <p class="update-modal-desc" data-i18n="download.desc">
+            FoidyHub скачает и установит новую версию, после чего перезапустится.
+          </p>
+
+          <div id="hub-update-notes-wrap" class="update-notes-wrap hidden">
+            <div class="update-notes-header">
+              <span class="update-notes-title" data-i18n="download.whats_new">Что нового</span>
+            </div>
+            <div id="hub-update-notes-content" class="update-notes-content selectable-text"></div>
+          </div>
+
+          <div id="hub-update-progress-wrap" class="update-progress-wrap hidden">
+            <div class="update-progress-meta">
+              <span id="hub-update-progress-stage" data-i18n="download.stage_downloading">Скачивание обновления...</span>
+              <span id="hub-update-progress-stats" class="update-progress-stats">0%</span>
+            </div>
+            <div class="update-progress-track">
+              <div id="hub-update-progress-fill" class="update-progress-fill" style="width: 0%;"></div>
+            </div>
+          </div>
+
+          <div id="hub-update-error-box" class="update-error-box hidden"></div>
+        </div>
+        <div class="overlay-footer update-modal-footer">
+          <a id="hub-update-github-link" href="#" class="foidy-link update-gh-link">
+            <span data-i18n="download.github_link">Релиз на GitHub</span>
+            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path>
+              <polyline points="15 3 21 3 21 9"></polyline>
+              <line x1="10" y1="14" x2="21" y2="3"></line>
+            </svg>
+          </a>
+          <div class="update-modal-footer-btns">
+            <button id="btn-hub-update-later" class="btn-secondary-purple" type="button" data-i18n="download.later">Позже</button>
+            <button id="btn-start-hub-update" class="btn-primary-purple update-start-btn" type="button">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                <polyline points="7 10 12 15 17 10"></polyline>
+                <line x1="12" y1="15" x2="12" y2="3"></line>
+              </svg>
+              <span id="btn-start-hub-update-text" data-i18n="download.update_btn">Обновить и перезапустить</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div id="modal-confirm" class="overlay-backdrop hidden">
+      <div class="overlay-container modal-confirm-container">
+        <div class="overlay-header">
+          <h2 id="confirm-title" class="overlay-title" data-i18n="confirm.uninstall_title">Удаление приложения</h2>
+          <button id="btn-close-confirm" class="btn-close-overlay" data-tooltip="Закрыть" data-i18n-tooltip="settings.close_tooltip" data-tooltip-hotkey="Esc">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"
+              stroke-linecap="round" stroke-linejoin="round" class="svg-icon">
+              <path d="M18 6 6 18M6 6l12 12" />
+            </svg>
+          </button>
+        </div>
+        <div class="overlay-divider"></div>
+        <div class="overlay-body confirm-body">
+          <div class="confirm-content">
+            <div id="confirm-icon-box" class="confirm-icon-box">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="3 6 5 6 21 6" />
+                <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />
+                <line x1="10" y1="11" x2="10" y2="17" />
+                <line x1="14" y1="11" x2="14" y2="17" />
+              </svg>
+            </div>
+            <div class="confirm-text-group">
+              <p id="confirm-message" class="confirm-message">Вы уверены, что хотите удалить приложение?</p>
+              <span id="confirm-submessage" class="confirm-submessage">Файлы приложения будут удалены.</span>
+            </div>
+          </div>
+        </div>
+        <div class="overlay-footer confirm-footer">
+          <button id="btn-confirm-cancel" class="btn-secondary-purple" data-i18n="confirm.cancel">Отмена</button>
+          <button id="btn-confirm-ok" class="btn-confirm-ok" data-i18n="confirm.uninstall_ok">Удалить</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="modal-welcome" class="welcome-screen hidden">
+      <div class="welcome-top-glow" aria-hidden="true"></div>
+
+      <div class="welcome-header-bar" data-tauri-drag-region>
+        <div class="welcome-brand-mark" data-tauri-drag-region>
+          <img src="assets/foidyhub.ico" class="welcome-brand-icon" alt="" data-tauri-drag-region />
+          <span class="welcome-brand-name" data-tauri-drag-region>FoidyHub</span>
+        </div>
+        <div class="welcome-drag-space" data-tauri-drag-region></div>
+        <button id="btn-close-welcome" class="welcome-skip-btn no-drag" data-tooltip="Закрыть" data-i18n-tooltip="welcome.close_tooltip" data-tooltip-hotkey="Esc">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+            stroke-linecap="round" stroke-linejoin="round">
+            <path d="M18 6 6 18M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <div class="welcome-stage">
+        <div class="welcome-content-pane">
+          <div class="welcome-hero">
+            <img src="assets/foidyhub.ico" class="welcome-hero-logo" alt="FoidyHub" />
+            <h1 class="welcome-title" data-i18n="welcome.title">Добро пожаловать в FoidyHub</h1>
+            <p class="welcome-subtitle" data-i18n="welcome.subtitle">Выберите язык и тему оформления.</p>
+          </div>
+
+          <div class="welcome-panel">
+            <div class="welcome-setting-group">
+              <label class="welcome-group-label" data-i18n="welcome.lang_title">Язык интерфейса</label>
+              <div class="welcome-segmented" id="welcome-lang-picker">
+                <button type="button" class="welcome-seg-btn active" data-welcome-lang="ru" data-tooltip="Русский язык" data-i18n-tooltip="welcome.lang_ru_tooltip">
+                  <span>Русский</span>
+                </button>
+                <button type="button" class="welcome-seg-btn" data-welcome-lang="en" data-tooltip="English language" data-i18n-tooltip="welcome.lang_en_tooltip">
+                  <span>English</span>
+                </button>
+              </div>
+            </div>
+
+            <div class="welcome-setting-group">
+              <label class="welcome-group-label" data-i18n="welcome.theme_title">Цветовая тема</label>
+              <div class="welcome-theme-cards" id="welcome-theme-picker" role="radiogroup" aria-label="Цветовая тема" data-i18n-aria="settings.theme_label">
+                <button type="button" class="welcome-theme-card active" data-welcome-theme="monochrome" role="radio" aria-checked="true" data-tooltip="Чистая минималистичная палитра" data-i18n-tooltip="welcome.theme_mono_tooltip">
+                  <div class="mini-hub-window mini-hub-compact mini-monochrome" aria-hidden="true">
+                    <div class="mini-hub-titlebar">
+                      <div class="mini-hub-brand">
+                        <span class="mini-hub-brand-dot"></span>
+                        <span class="mini-hub-brand-bar"></span>
+                      </div>
+                      <div class="mini-hub-cmdbar"></div>
+                      <div class="mini-hub-winbtns">
+                        <span></span><span></span><span></span>
+                      </div>
+                    </div>
+                    <div class="mini-hub-body">
+                      <div class="mini-hub-cards">
+                        <div class="mini-hub-card mini-hub-card-featured">
+                          <div class="mini-hub-card-top">
+                            <span class="mini-hub-app-icon"></span>
+                            <div class="mini-hub-app-lines">
+                              <span class="mini-hub-line-title"></span>
+                              <span class="mini-hub-line-meta"></span>
+                            </div>
+                          </div>
+                          <div class="mini-hub-btn mini-hub-btn-primary"></div>
+                        </div>
+                        <div class="mini-hub-card">
+                          <div class="mini-hub-card-top">
+                            <span class="mini-hub-app-icon"></span>
+                            <div class="mini-hub-app-lines">
+                              <span class="mini-hub-line-title"></span>
+                              <span class="mini-hub-line-meta"></span>
+                            </div>
+                          </div>
+                          <div class="mini-hub-btn mini-hub-btn-secondary"></div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                  <span class="theme-card-name" data-i18n="settings.theme_monochrome">Монохром</span>
+                </button>
+
+                <button type="button" class="welcome-theme-card" data-welcome-theme="purple" role="radio" aria-checked="false" data-tooltip="Мягкий фиолетовый акцент" data-i18n-tooltip="welcome.theme_purple_tooltip">
+                  <div class="mini-hub-window mini-hub-compact mini-purple" aria-hidden="true">
+                    <div class="mini-hub-titlebar">
+                      <div class="mini-hub-brand">
+                        <span class="mini-hub-brand-dot"></span>
+                        <span class="mini-hub-brand-bar"></span>
+                      </div>
+                      <div class="mini-hub-cmdbar"></div>
+                      <div class="mini-hub-winbtns">
+                        <span></span><span></span><span></span>
+                      </div>
+                    </div>
+                    <div class="mini-hub-body">
+                      <div class="mini-hub-cards">
+                        <div class="mini-hub-card mini-hub-card-featured">
+                          <div class="mini-hub-card-top">
+                            <span class="mini-hub-app-icon"></span>
+                            <div class="mini-hub-app-lines">
+                              <span class="mini-hub-line-title"></span>
+                              <span class="mini-hub-line-meta"></span>
+                            </div>
+                          </div>
+                          <div class="mini-hub-btn mini-hub-btn-primary"></div>
+                        </div>
+                        <div class="mini-hub-card">
+                          <div class="mini-hub-card-top">
+                            <span class="mini-hub-app-icon"></span>
+                            <div class="mini-hub-app-lines">
+                              <span class="mini-hub-line-title"></span>
+                              <span class="mini-hub-line-meta"></span>
+                            </div>
+                          </div>
+                          <div class="mini-hub-btn mini-hub-btn-secondary"></div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                  <span class="theme-card-name" data-i18n="settings.theme_purple">Фиолетовая</span>
+                </button>
+
+                <button type="button" class="welcome-theme-card" data-welcome-theme="oled" role="radio" aria-checked="false" data-tooltip="Глубокий чёрный для OLED" data-i18n-tooltip="welcome.theme_oled_tooltip">
+                  <div class="mini-hub-window mini-hub-compact mini-oled" aria-hidden="true">
+                    <div class="mini-hub-titlebar">
+                      <div class="mini-hub-brand">
+                        <span class="mini-hub-brand-dot"></span>
+                        <span class="mini-hub-brand-bar"></span>
+                      </div>
+                      <div class="mini-hub-cmdbar"></div>
+                      <div class="mini-hub-winbtns">
+                        <span></span><span></span><span></span>
+                      </div>
+                    </div>
+                    <div class="mini-hub-body">
+                      <div class="mini-hub-cards">
+                        <div class="mini-hub-card mini-hub-card-featured">
+                          <div class="mini-hub-card-top">
+                            <span class="mini-hub-app-icon"></span>
+                            <div class="mini-hub-app-lines">
+                              <span class="mini-hub-line-title"></span>
+                              <span class="mini-hub-line-meta"></span>
+                            </div>
+                          </div>
+                          <div class="mini-hub-btn mini-hub-btn-primary"></div>
+                        </div>
+                        <div class="mini-hub-card">
+                          <div class="mini-hub-card-top">
+                            <span class="mini-hub-app-icon"></span>
+                            <div class="mini-hub-app-lines">
+                              <span class="mini-hub-line-title"></span>
+                              <span class="mini-hub-line-meta"></span>
+                            </div>
+                          </div>
+                          <div class="mini-hub-btn mini-hub-btn-secondary"></div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                  <span class="theme-card-name" data-i18n="settings.theme_oled">Контрастная (OLED)</span>
+                </button>
+              </div>
+            </div>
+
+            <div class="welcome-setting-group">
+              <label class="welcome-group-label" data-i18n="welcome.mode_title">Режим оформления</label>
+              <div class="welcome-segmented" id="welcome-mode-picker">
+                <button type="button" class="welcome-seg-btn active" data-welcome-mode="dark" data-tooltip="Тёмная тема" data-i18n-tooltip="settings.mode_dark_tooltip">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+                  </svg>
+                  <span data-i18n="settings.mode_dark">Тёмная</span>
+                </button>
+                <button type="button" class="welcome-seg-btn" data-welcome-mode="light" data-tooltip="Светлая тема" data-i18n-tooltip="settings.mode_light_tooltip">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="12" cy="12" r="4" />
+                    <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" />
+                  </svg>
+                  <span data-i18n="settings.mode_light">Светлая</span>
+                </button>
+                <button type="button" class="welcome-seg-btn" data-welcome-mode="system" data-tooltip="Следовать настройкам Windows" data-i18n-tooltip="settings.mode_system_tooltip">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <rect width="20" height="14" x="2" y="3" rx="2" />
+                    <line x1="8" x2="16" y1="21" y2="21" />
+                    <line x1="12" x2="12" y1="17" y2="21" />
+                  </svg>
+                  <span data-i18n="settings.mode_system">Авто</span>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div class="welcome-actions">
+            <button id="btn-welcome-start" class="btn-primary-purple welcome-confirm-btn" type="button" data-tooltip="Сохранить параметры и открыть хаб" data-i18n-tooltip="welcome.btn_start_tooltip">
+              <span data-i18n="welcome.btn_start">Продолжить</span>
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M5 12h14M12 5l7 7-7 7" />
+              </svg>
+            </button>
+            <span class="welcome-hint-text" data-i18n="welcome.hint">Всегда можно изменить в настройках</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div id="modal-command-palette" class="overlay-backdrop hidden" role="dialog" aria-modal="true" aria-label="Палитра команд" data-i18n-aria="palette.trigger_tooltip">
+      <div class="overlay-container modal-palette-container">
+        <div class="palette-search-row">
+          <svg class="palette-search-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="11" cy="11" r="8" />
+            <path d="m21 21-4.3-4.3" />
+          </svg>
+          <span id="command-palette-scope" class="palette-scope-chip hidden"></span>
+          <input type="text" id="command-palette-input" class="palette-input" placeholder="Команды и приложения..." data-i18n-placeholder="palette.placeholder" autocomplete="off" spellcheck="false" />
+          <kbd class="palette-kbd">Esc</kbd>
+        </div>
+        <div id="command-palette-list" class="palette-list"></div>
+        <div class="palette-footer">
+          <span class="palette-hint"><kbd>↑</kbd><kbd>↓</kbd> <span data-i18n="palette.hint_navigate">Навигация</span></span>
+          <span class="palette-hint"><kbd>Enter</kbd> <span data-i18n="palette.hint_select">Выполнить</span></span>
+          <span class="palette-hint"><kbd>Tab</kbd> <span data-i18n="palette.hint_actions">Действия</span></span>
+          <span class="palette-hint palette-hint-right" data-i18n="palette.prefix_hint">&gt; команды • @ приложения • : настройки</span>
+        </div>
+      </div>
+    </div>
+
+    <div id="autostart-apps-popover" class="autostart-popover hidden" aria-hidden="true"></div>
+
+    <div id="app-context-menu" class="context-menu-popup hidden" role="menu" aria-hidden="true"></div>
+
+    <div id="toast-shelf" class="toast-shelf" role="status" aria-live="polite"></div>
+  </div>
+  </div>
+
+  <div id="rich-tooltip" class="rich-tooltip" aria-hidden="true">
+    <span class="tooltip-text"></span>
+    <kbd class="tooltip-kbd hidden"></kbd>
+  </div>
+
+  <script type="module" src="app.js"></script>
+</body>
+
+</html>
